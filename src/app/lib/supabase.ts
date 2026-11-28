@@ -4,6 +4,10 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const supabaseAnonKey =
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY || "";
 
+export function isSupabaseConfigured(): boolean {
+    return Boolean(supabaseUrl && supabaseAnonKey);
+}
+
 /**
  * Lazily-initialized Supabase client. Constructing the client at module
  * scope made `next build` crash while prerendering any page that imports

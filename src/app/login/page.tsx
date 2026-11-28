@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/app/lib/supabase";
 import { useAuth } from "@/app/contexts/AuthContext";
@@ -8,16 +9,12 @@ import { authReturnPathFromLocation } from "@/app/lib/authReturnPath";
 import "./login.css";
 
 /**
- * Annotator sign-in. Label Lab is invite-only in practice — accounts are
- * provisioned in Supabase rather than self-served — so this page is a plain
- * email/password form with no signup route. The host application this lab
- * was extracted from had its own branded login with SSO providers; if you
- * front Label Lab with an existing product, delete this page and send
- * unauthenticated users at your own login with `?next=/labelling`.
+ * Annotator sign-in for optional remote sync mode.
+ * Local-first workspace mode at `/labelling` works without signing in.
  */
 export default function LoginPage() {
     const router = useRouter();
-    const { isAuthenticated, authLoading } = useAuth();
+    const { isAuthenticated, authLoading, supabaseConfigured } = useAuth();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
@@ -53,11 +50,20 @@ export default function LoginPage() {
     return (
         <main className="amp-login">
             <form className="amp-login-card" onSubmit={handleLogin}>
-                <div className="amp-login-mark">amp</div>
-                <h1>Label Lab</h1>
+                <div className="amp-login-mark">label lab</div>
+                <h1>Remote Sync Sign-In</h1>
                 <p className="amp-login-sub">
-                    Sign in with your annotator account.
+                    Sign in with your Supabase annotator account for remote AMP sync, or continue in local-first mode.
                 </p>
+
+                {!supabaseConfigured && (
+                    <p className="amp-login-error" role="status">
+                        Supabase is not configured in this environment. Set{" "}
+                        <code>NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
+                        <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY</code>{" "}
+                        to enable remote login.
+                    </p>
+                )}
 
                 <label htmlFor="amp-login-email">Email</label>
                 <input
@@ -67,6 +73,7 @@ export default function LoginPage() {
                     required
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
+                    disabled={!supabaseConfigured}
                 />
 
                 <label htmlFor="amp-login-password">Password</label>
@@ -77,6 +84,7 @@ export default function LoginPage() {
                     required
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
+                    disabled={!supabaseConfigured}
                 />
 
                 {error ? (
@@ -85,9 +93,13 @@ export default function LoginPage() {
                     </p>
                 ) : null}
 
-                <button type="submit" disabled={loading}>
+                <button type="submit" disabled={loading || !supabaseConfigured}>
                     {loading ? "Signing in…" : "Sign in"}
                 </button>
+
+                <p className="amp-login-sub" style={{ marginTop: 16, marginBottom: 0 }}>
+                    <Link href="/labelling">← Open local-first workspace</Link>
+                </p>
             </form>
         </main>
     );

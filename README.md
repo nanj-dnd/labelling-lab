@@ -1,64 +1,39 @@
-# AMP Label Lab
+# Label Lab
 
-A browser workspace for turning cricket video into expert-reviewed, training-ready
-labels. An annotator uploads a clip, marks each delivery to the millisecond, scores
-the KPIs that the AMP workbooks define for that player's discipline and tier, and
-exports a long-format CSV that a model can train on directly.
+A local-first, multi-modal browser data labelling studio for turning **images, video, text, audio, and tabular/JSONL datasets** into expert-reviewed, training-ready labels—while preserving the full **AMP Cricket** biomechanics and auto-clipping preset.
 
 The lab is opinionated about one thing above all: **an empty label never means
-"fine"**. Every KPI a rubric asks for is either scored with evidence, or explicitly
-recorded as unscorable with a reason. That distinction survives into the CSV, which
-is why the export can be used for supervised training without silently teaching the
-model that missing observations are good ones.
+"fine"**. Every required item or field is either annotated with evidence, or explicitly
+recorded as `occluded`, `low_quality`, `uncertain`, or `not_applicable` with a concrete reason. That distinction survives into every export (JSONL, CSV, COCO, and AMP v2), so supervised training pipelines never silently treat missing observations as good ones.
 
-## What's in this repository
-
-This is the **annotator-facing application** — the full labelling UI, the KPI
-catalogs, the scoring and validation rules, and the CSV export contract.
-
-The **API service** it talks to (project storage, video media, annotation
-persistence, session issuing) is a separate deployment and is *not* in this repo.
-See [API contract](#api-contract) for the endpoints the UI expects, which is enough
-to implement or point at your own.
-
-```
-src/app/labelling/
-  LabelLab.tsx           the whole annotation workspace (upload → segment → label → review)
-  LabellingGate.tsx      secure-session gate; exchanges a Supabase token for a lab session
-  page.tsx               the /labelling route, noindex
-  labelling.css          every style the lab uses, scoped under .amp-labelling
-  data/
-    amp-tiered-kpi-catalog.json   the live catalog: 9 routes, 131 KPIs
-    amp-kpi-catalog.json          the earlier flat catalog, kept for legacy documents
-  lib/
-    rubric.ts            route selection, KPI definitions, camera-view normalization
-    labels.ts            annotation document model, scoring, validation, CSV export
-    training-contract.ts footwork applicability and evidence-frame canonicalization
-    timecode.ts          ms ↔ frame conversion and timecode formatting
-
-src/app/                 the minimal shell that makes the lab a standalone app
-tests/                   node:test suites over the route wiring and the label contract
-docs/CSV-CONTRACT.md     the `amp-training-labels-long-v2` export specification
-integrations/gavel/      the host-app client for the account-deletion purge hook
-```
-
-## Quick start
+## Quick start (local-first, zero config)
 
 ```bash
 npm install
-cp .env.local.example .env.local   # fill in Supabase + API origin
 npm run dev                        # http://localhost:3000/labelling
 ```
 
+Projects, schemas, annotations, and uploaded media are stored locally under `.label-lab-data/` via `/api/local/projects/*` (with HTTP `Range` streaming for video/audio seeking). No database or login is required to start labelling.
+
 ```bash
-npm test        # 11 contract tests, no network or browser needed
+npm test        # contract & engine tests, no network or browser needed
 npm run build
 npm run lint
 ```
 
-`npm test` runs against the source files directly, so it is a fast way to check
-that a change hasn't broken the CSV column order, the scoring rules, or the
-same-origin API wiring.
+## Supported modalities & presets
+
+- **Images:** Interactive SVG bounding boxes, polygons, and keypoints (drag-to-draw, move, corner resize, zoom, hotkeys), plus scene-level structured fields and COCO JSON export.
+- **Video:** Frame-accurate scrubbing (`2-second precision window · 1 ms steps`, single/10-frame nudges, exact timecodes), timeline action segments, excluded spans with derived background negatives, and keyframe spatial overlays.
+- **Text / Documents:** Inline character-offset NER span highlighting, auto-tag on mouse selection, document classification, and rationale fields.
+- **Audio:** Web Audio waveform canvas with click-to-seek, segment looping, speed control, temporal event segments, and per-segment / full-clip transcripts.
+- **Tabular / JSONL:** Batch CSV, TSV, JSON, and JSONL ingestion, side-by-side LLM prompt/response evaluation cards, priority ranking, multi-axis ratings, and failure mode tags.
+- **Custom Schema Builder:** Add/reorder classes (colors + hotkeys) and structured fields (`single_select`, `multi_select`, `rating`, `boolean`, `text`, `ranking`) plus configurable QA gates.
+- **AMP Cricket Preset:** Preserves the complete specialized cricket biomechanics workspace (`amp-training-labels-long-v2`, `amp-clip-segments-v1`, 9 routes / 131 KPIs) locally or via optional Remote Sync.
+
+## Dual-mode storage & optional Remote Sync
+
+Label Lab opens in **Local-first** mode by default. To connect to the remote AMP API (`AMP_LABEL_LAB_API_ORIGIN`) with Supabase annotator authentication, set `.env.local` and switch to **Remote sync** in the topbar (or visit `/labelling?mode=remote`):
 
 ## Configuration
 

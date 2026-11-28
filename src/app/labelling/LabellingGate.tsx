@@ -3,15 +3,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LabelLab } from "./LabelLab";
+import { GeneralLab } from "./components/GeneralLab";
 import { useAuth } from "@/app/contexts/AuthContext";
-import { supabase } from "@/app/lib/supabase";
+import { isSupabaseConfigured, supabase } from "@/app/lib/supabase";
 
-type GateState = "checking" | "ready" | "error";
+type GateState = "checking" | "ready" | "error" | "unconfigured";
+type StorageMode = "local" | "remote";
+type WorkspaceMode = "general" | "amp_cricket";
 
 /**
  * Where "exit lab" drops the annotator once the secure session is torn down.
- * Standalone that is the login screen; if you mount Label Lab inside a larger
- * product, point this at that product's home.
  */
 const LAB_EXIT_PATH = "/login";
 
@@ -64,12 +65,31 @@ async function clearLabelLabSession() {
 export function LabellingGate() {
     const router = useRouter();
     const { authLoading, isAuthenticated } = useAuth();
-    const [gateState, setGateState] = useState<GateState>("checking");
+    const [storageMode, setStorageMode] = useState<StorageMode>("local");
+    const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>("general");
+    const [gateState, setGateState] = useState<GateState>("ready");
     const [error, setError] = useState("");
     const [attempt, setAttempt] = useState(0);
     const [sessionExpiresAt, setSessionExpiresAt] = useState("");
 
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("mode") === "remote") {
+            const timer = window.setTimeout(() => {
+                setStorageMode("remote");
+                setWorkspaceMode("amp_cricket");
+                setGateState("checking");
+            }, 0);
+            return () => window.clearTimeout(timer);
+        }
+        return undefined;
+    }, []);
+
     const openSession = useCallback(async () => {
+        if (!isSupabaseConfigured()) {
+            setGateState("unconfigured");
+            return;
+        }
         setGateState("checking");
         setError("");
 
@@ -78,7 +98,7 @@ export function LabellingGate() {
         } = await supabase.auth.getSession();
         if (!session?.access_token) {
             await clearLabelLabSession().catch(() => undefined);
-            router.replace("/login?next=/labelling");
+            router.replace("/login?next=%2Flabelling%3Fmode%3Dremote");
             return;
         }
 
@@ -99,11 +119,20 @@ export function LabellingGate() {
     }, [router]);
 
     useEffect(() => {
-        if (authLoading) return;
+        if (storageMode !== "remote") return undefined;
+        if (!isSupabaseConfigured()) {
+            const timer = window.setTimeout(() => {
+                setGateState("unconfigured");
+            }, 0);
+            return () => window.clearTimeout(timer);
+        }
+        if (authLoading) return undefined;
         if (!isAuthenticated) {
             void clearLabelLabSession()
                 .catch(() => undefined)
-                .finally(() => router.replace("/login?next=/labelling"));
+                .finally(() =>
+                    router.replace("/login?next=%2Flabelling%3Fmode%3Dremote"),
+                );
             return undefined;
         }
         const timer = window.setTimeout(() => {
@@ -128,12 +157,14 @@ export function LabellingGate() {
             window.clearTimeout(timer);
             subscription.unsubscribe();
         };
-    }, [attempt, authLoading, isAuthenticated, openSession, router]);
+    }, [attempt, authLoading, isAuthenticated, openSession, router, storageMode]);
 
     useEffect(() => {
-        if (gateState !== "ready" || !sessionExpiresAt) return;
+        if (storageMode !== "remote" || gateState !== "ready" || !sessionExpiresAt) {
+            return undefined;
+        }
         const expiresAtMs = Date.parse(sessionExpiresAt);
-        if (!Number.isFinite(expiresAtMs)) return;
+        if (!Number.isFinite(expiresAtMs)) return undefined;
 
         const refreshDelayMs = Math.max(
             5_000,
@@ -145,7 +176,7 @@ export function LabellingGate() {
                 .then(async ({ data: { session } }) => {
                     if (!session?.access_token) {
                         await clearLabelLabSession().catch(() => undefined);
-                        router.replace("/login?next=/labelling");
+                        router.replace("/login?next=%2Flabelling%3Fmode%3Dremote");
                         return;
                     }
                     const labSession = await establishLabelLabSession(
@@ -164,20 +195,107 @@ export function LabellingGate() {
         }, refreshDelayMs);
 
         return () => window.clearTimeout(timer);
-    }, [gateState, router, sessionExpiresAt]);
+    }, [gateState, router, sessionExpiresAt, storageMode]);
 
     const exitLab = useCallback(async () => {
         try {
-            await clearLabelLabSession();
+            if (storageMode === "remote") {
+                await clearLabelLabSession();
+                router.push(LAB_EXIT_PATH);
+                return;
+            }
         } finally {
-            router.push(LAB_EXIT_PATH);
+            setStorageMode("local");
+            setWorkspaceMode("general");
+            setGateState("ready");
         }
-    }, [router]);
+    }, [router, storageMode]);
+
+    const switchToLocal = useCallback(() => {
+        setStorageMode("local");
+        setWorkspaceMode("general");
+        setGateState("ready");
+        setError("");
+    }, []);
+
+    const switchToRemote = useCallback(() => {
+        setStorageMode("remote");
+        setGateState("checking");
+        setAttempt((v) => v + 1);
+    }, []);
+
+    if (storageMode === "local") {
+        return (
+            <div className="amp-labelling">
+                {workspaceMode === "general" ? (
+                    <GeneralLab
+                        storageMode="local"
+                        onSwitchToRemote={switchToRemote}
+                        onOpenAmpCricketPreset={() => setWorkspaceMode("amp_cricket")}
+                    />
+                ) : (
+                    <main className="amp-labelling amp-session-gate">
+                        <section className="amp-session-card" aria-live="polite">
+                            <div className="amp-session-mark">amp</div>
+                            <h1>AMP Cricket Preset</h1>
+                            <p>
+                                The full remote AMP Cricket Lab connects via Supabase &amp;{" "}
+                                <code>AMP_LABEL_LAB_API_ORIGIN</code>. You can connect Remote Sync now, or use the{" "}
+                                <strong>AMP Cricket Preset (Local Video)</strong> template inside General Studio.
+                            </p>
+                            <div className="dual-gate-actions">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setStorageMode("remote");
+                                        setWorkspaceMode("amp_cricket");
+                                        setGateState("checking");
+                                        setAttempt((v) => v + 1);
+                                    }}
+                                >
+                                    Connect Remote AMP Sync
+                                </button>
+                                <button
+                                    type="button"
+                                    className="gate-secondary-btn"
+                                    onClick={() => setWorkspaceMode("general")}
+                                >
+                                    ← Return to General Studio
+                                </button>
+                            </div>
+                        </section>
+                    </main>
+                )}
+            </div>
+        );
+    }
 
     if (gateState === "ready") {
         return (
             <div className="amp-labelling">
-                <LabelLab onExit={exitLab} />
+                {workspaceMode === "amp_cricket" ? (
+                    <>
+                        <LabelLab onExit={exitLab} />
+                        <div className="workspace-floating-switch">
+                            <button
+                                type="button"
+                                onClick={() => setWorkspaceMode("general")}
+                            >
+                                ← General Studio
+                            </button>
+                            <button type="button" onClick={switchToLocal}>
+                                Local mode
+                            </button>
+                        </div>
+                    </>
+                ) : (
+                    <GeneralLab
+                        storageMode="remote"
+                        onSwitchToRemote={switchToLocal}
+                        onOpenAmpCricketPreset={() => setWorkspaceMode("amp_cricket")}
+                        onExit={exitLab}
+                    />
+                )}
             </div>
         );
     }
@@ -185,20 +303,50 @@ export function LabellingGate() {
     return (
         <main className="amp-labelling amp-session-gate">
             <section className="amp-session-card" aria-live="polite">
-                <div className="amp-session-mark">amp</div>
+                <div className="amp-session-mark">label lab</div>
                 {gateState === "checking" ? (
                     <>
                         <span className="amp-session-spinner" aria-hidden="true" />
-                        <h1>Opening Label Lab</h1>
-                        <p>Establishing your secure labeling session…</p>
+                        <h1>Connecting Remote Sync</h1>
+                        <p>Establishing your secure remote labeling session…</p>
+                        <button
+                            type="button"
+                            className="gate-secondary-btn"
+                            onClick={switchToLocal}
+                        >
+                            Use local-first mode instead
+                        </button>
+                    </>
+                ) : gateState === "unconfigured" ? (
+                    <>
+                        <h1>Remote Sync Not Configured</h1>
+                        <p>
+                            Supabase credentials are not set in <code>.env.local</code>.
+                            Local-first workspace mode requires no configuration and supports all 5 modalities.
+                        </p>
+                        <button type="button" onClick={switchToLocal}>
+                            Open local-first workspace
+                        </button>
                     </>
                 ) : (
                     <>
-                        <h1>Label Lab could not open</h1>
+                        <h1>Remote Session Could Not Open</h1>
                         <p>{error}</p>
-                        <button type="button" onClick={() => setAttempt((value) => value + 1)}>
-                            Try again
-                        </button>
+                        <div className="dual-gate-actions">
+                            <button
+                                type="button"
+                                onClick={() => setAttempt((value) => value + 1)}
+                            >
+                                Try again
+                            </button>
+                            <button
+                                type="button"
+                                className="gate-secondary-btn"
+                                onClick={switchToLocal}
+                            >
+                                Switch to local-first mode
+                            </button>
+                        </div>
                     </>
                 )}
             </section>
