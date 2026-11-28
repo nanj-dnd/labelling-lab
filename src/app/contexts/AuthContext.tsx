@@ -8,7 +8,7 @@ import React, {
     ReactNode,
 } from "react";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
-import { supabase } from "@/app/lib/supabase";
+import { isSupabaseConfigured, supabase } from "@/app/lib/supabase";
 
 interface User {
     id: string;
@@ -19,6 +19,7 @@ interface AuthContextType {
     user: User | null;
     isAuthenticated: boolean;
     authLoading: boolean;
+    supabaseConfigured: boolean;
     signOut: () => Promise<void>;
 }
 
@@ -32,19 +33,27 @@ function toUser(user: SupabaseUser): User {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+    const supabaseConfigured = isSupabaseConfigured();
     const [user, setUser] = useState<User | null>(null);
-    const [authLoading, setAuthLoading] = useState(true);
+    const [authLoading, setAuthLoading] = useState(supabaseConfigured);
 
     useEffect(() => {
-        const checkUser = async () => {
-            const {
-                data: { session },
-            } = await supabase.auth.getSession();
+        if (!supabaseConfigured) {
+            return undefined;
+        }
 
-            if (session?.user) {
-                setUser(toUser(session.user));
+        const checkUser = async () => {
+            try {
+                const {
+                    data: { session },
+                } = await supabase.auth.getSession();
+
+                if (session?.user) {
+                    setUser(toUser(session.user));
+                }
+            } finally {
+                setAuthLoading(false);
             }
-            setAuthLoading(false);
         };
 
         checkUser();
@@ -63,7 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return () => {
             subscription.unsubscribe();
         };
-    }, []);
+    }, [supabaseConfigured]);
 
     const signOut = async () => {
         const controller = new AbortController();
@@ -81,7 +90,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } finally {
             window.clearTimeout(timeout);
         }
-        await supabase.auth.signOut({ scope: "local" });
+        if (supabaseConfigured) {
+            await supabase.auth.signOut({ scope: "local" });
+        }
         setUser(null);
     };
 
@@ -91,6 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 user,
                 isAuthenticated: !!user,
                 authLoading,
+                supabaseConfigured,
                 signOut,
             }}
         >
