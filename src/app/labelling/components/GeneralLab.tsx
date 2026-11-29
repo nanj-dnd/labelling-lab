@@ -633,6 +633,9 @@ export function GeneralLab({
               annotation: {
                 ...item.annotation,
                 ...patch,
+                fields: patch.fields
+                  ? { ...item.annotation.fields, ...patch.fields }
+                  : item.annotation.fields,
                 updatedAt: new Date().toISOString(),
               },
             }
@@ -645,12 +648,16 @@ export function GeneralLab({
     itemId: string,
     patch: Partial<Pick<DatasetItem, "width" | "height" | "durationMs" | "fps">>,
   ) {
-    mutateProject((cur) => ({
-      ...cur,
-      items: cur.items.map((item) =>
-        item.id === itemId ? { ...item, ...patch } : item,
-      ),
-    }));
+    setProject((cur) =>
+      cur
+        ? {
+            ...cur,
+            items: cur.items.map((item) =>
+              item.id === itemId ? { ...item, ...patch } : item,
+            ),
+          }
+        : cur,
+    );
   }
 
   async function removeItem(item: DatasetItem) {
@@ -1315,6 +1322,7 @@ export function GeneralLab({
           </div>
 
           <AnnotationInspector
+            key={selectedItem.id}
             item={selectedItem}
             schema={project.schema}
             isSaving={isSaving}

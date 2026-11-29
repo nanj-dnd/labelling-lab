@@ -15,6 +15,8 @@ const ampLabelLabApiOrigin = (
 ).replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
+    agentRules: false,
+    allowedDevOrigins: ["127.0.0.1", "localhost"],
     async rewrites() {
         return [
             {

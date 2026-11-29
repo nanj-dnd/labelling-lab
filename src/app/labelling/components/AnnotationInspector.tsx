@@ -110,7 +110,7 @@ export function AnnotationInspector({
 
   function setFieldValue(fieldId: string, value: FieldValue) {
     onPatchAnnotation({
-      fields: { ...ann.fields, [fieldId]: value },
+      fields: { [fieldId]: value },
     });
   }
 

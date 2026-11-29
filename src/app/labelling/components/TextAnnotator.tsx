@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   makeId,
   type DatasetItem,
@@ -210,15 +210,18 @@ export function TextAnnotator({
             return (
               <mark
                 key={node.key}
+                data-label={cls?.name ?? node.span.classId}
                 className={`ner-mark ${selectedSpanId === node.span.id ? "active" : ""}`}
-                style={{
-                  backgroundColor: `${color}28`,
-                  borderBottom: `2px solid ${color}`,
-                }}
+                style={
+                  {
+                    "--ner-color": color,
+                    backgroundColor: `${color}28`,
+                    borderBottom: `2px solid ${color}`,
+                  } as CSSProperties
+                }
                 onClick={() => setSelectedSpanId(node.span!.id)}
               >
                 {node.text}
-                <sup style={{ backgroundColor: color }}>{cls?.name ?? node.span.classId}</sup>
               </mark>
             );
           })
