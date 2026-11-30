@@ -155,7 +155,7 @@ export async function generateSampleImageFiles(): Promise<File[]> {
         ctx.fillRect(236, 196, 288, 168);
         ctx.fillStyle = "#101511";
         ctx.font = "bold 22px monospace";
-        ctx.fillText("LABEL LAB // QA", 268, 285);
+        ctx.fillText("LABELLING LAB // QA", 252, 285);
         // Mug
         ctx.fillStyle = "#c4741a";
         ctx.fillRect(620, 330, 74, 86);
@@ -313,7 +313,7 @@ export async function generateSampleVideoFile(): Promise<File | null> {
 
     ctx.fillStyle = "#f4f2e9";
     ctx.font = "bold 18px monospace";
-    ctx.fillText(`LABEL LAB SAMPLE · FRAME ${String(frame).padStart(2, "0")}`, 24, 38);
+    ctx.fillText(`LABELLING LAB SAMPLE · FRAME ${String(frame).padStart(2, "0")}`, 24, 38);
 
     await new Promise((r) => setTimeout(r, 33));
   }

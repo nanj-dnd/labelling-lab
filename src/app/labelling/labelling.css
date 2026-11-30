@@ -144,23 +144,24 @@
   align-self: stretch;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 22px;
+  gap: 10px;
+  padding: 0 18px;
   color: #fff;
   background: transparent;
   border: 0;
   border-right: 1px solid var(--line-dark);
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .amp-labelling .brand span {
-  font-size: 25px;
+  font-size: 20px;
   font-weight: 800;
-  letter-spacing: -0.07em;
+  letter-spacing: -0.05em;
 }
 
 .amp-labelling .brand i {
-  padding-left: 12px;
+  padding-left: 10px;
   color: var(--green);
   font-size: 10px;
   font-style: normal;

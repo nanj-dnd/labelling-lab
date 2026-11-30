@@ -428,3 +428,20 @@ test("dual-mode gate and AuthContext degrade gracefully when Supabase is unconfi
   assert.match(gateSrc, /useState<StorageMode>\("local"\)/);
   assert.match(gateSrc, /GeneralLab/);
 });
+
+test("site metadata and brand marks show Labelling Lab instead of AMP Labelling Lab", async () => {
+  const [layoutSrc, pageSrc, generalLabSrc, labelLabSrc, gateSrc] = await Promise.all([
+    readFile(new URL("../src/app/layout.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/app/labelling/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/app/labelling/components/GeneralLab.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/app/labelling/LabelLab.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/app/labelling/LabellingGate.tsx", import.meta.url), "utf8"),
+  ]);
+
+  assert.match(layoutSrc, /title:\s*"Labelling Lab"/);
+  assert.match(pageSrc, /title:\s*"Labelling Lab"/);
+  assert.match(generalLabSrc, /<span>labelling<\/span>\s*<i>lab<\/i>/);
+  assert.match(labelLabSrc, /<span>labelling<\/span><i>lab<\/i>/);
+  assert.doesNotMatch(labelLabSrc, /AMP Label Lab home/);
+  assert.doesNotMatch(gateSrc, />\s*amp\s*<\/div>/);
+});

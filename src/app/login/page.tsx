@@ -50,10 +50,10 @@ export default function LoginPage() {
     return (
         <main className="amp-login">
             <form className="amp-login-card" onSubmit={handleLogin}>
-                <div className="amp-login-mark">label lab</div>
+                <div className="amp-login-mark">labelling lab</div>
                 <h1>Remote Sync Sign-In</h1>
                 <p className="amp-login-sub">
-                    Sign in with your Supabase annotator account for remote AMP sync, or continue in local-first mode.
+                    Sign in with your Supabase annotator account for remote sync, or continue in local-first mode.
                 </p>
 
                 {!supabaseConfigured && (

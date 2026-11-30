@@ -307,12 +307,12 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
   },
   {
     id: "amp_cricket_local",
-    name: "AMP Cricket Preset (Local Video)",
+    name: "Cricket Preset (Local Video)",
     tagline: "Local cricket delivery segmentation, shot/footwork metadata, and core biomechanics rubric.",
     modality: "video",
     badge: "Cricket",
     schema: {
-      name: "AMP Cricket Video Assessment",
+      name: "Cricket Video Assessment",
       description: "Cricket delivery segmentation with shot type, footwork, bowling faced, and core biomechanics scoring.",
       modality: "video",
       enableSpatialTools: ["point"],

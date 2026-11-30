@@ -236,12 +236,12 @@ export function LabellingGate() {
                 ) : (
                     <main className="amp-labelling amp-session-gate">
                         <section className="amp-session-card" aria-live="polite">
-                            <div className="amp-session-mark">amp</div>
-                            <h1>AMP Cricket Preset</h1>
+                            <div className="amp-session-mark">labelling lab</div>
+                            <h1>Cricket Biomechanics Preset</h1>
                             <p>
-                                The full remote AMP Cricket Lab connects via Supabase &amp;{" "}
+                                The full remote Cricket Lab connects via Supabase &amp;{" "}
                                 <code>AMP_LABEL_LAB_API_ORIGIN</code>. You can connect Remote Sync now, or use the{" "}
-                                <strong>AMP Cricket Preset (Local Video)</strong> template inside General Studio.
+                                <strong>Cricket Preset (Local Video)</strong> template inside Labelling Lab.
                             </p>
                             <div className="dual-gate-actions">
                                 <button
@@ -253,14 +253,14 @@ export function LabellingGate() {
                                         setAttempt((v) => v + 1);
                                     }}
                                 >
-                                    Connect Remote AMP Sync
+                                    Connect Remote Sync
                                 </button>
                                 <button
                                     type="button"
                                     className="gate-secondary-btn"
                                     onClick={() => setWorkspaceMode("general")}
                                 >
-                                    ← Return to General Studio
+                                    ← Return to Labelling Lab
                                 </button>
                             </div>
                         </section>
@@ -281,7 +281,7 @@ export function LabellingGate() {
                                 type="button"
                                 onClick={() => setWorkspaceMode("general")}
                             >
-                                ← General Studio
+                                ← Labelling Lab
                             </button>
                             <button type="button" onClick={switchToLocal}>
                                 Local mode
@@ -303,7 +303,7 @@ export function LabellingGate() {
     return (
         <main className="amp-labelling amp-session-gate">
             <section className="amp-session-card" aria-live="polite">
-                <div className="amp-session-mark">label lab</div>
+                <div className="amp-session-mark">labelling lab</div>
                 {gateState === "checking" ? (
                     <>
                         <span className="amp-session-spinner" aria-hidden="true" />

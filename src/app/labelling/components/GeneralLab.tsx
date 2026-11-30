@@ -765,7 +765,7 @@ export function GeneralLab({
     <section className="general-landing">
       <div className="general-hero">
         <div className="empty-copy">
-          <span className="eyebrow">General data labelling studio</span>
+          <span className="eyebrow">Labelling Lab · Multi-modal studio</span>
           <h1>Label every modality with provenance you can trust.</h1>
           <p>
             Build custom schemas for images, video, text, audio, and tabular/JSONL datasets. Every observation requires an explicit ground-truth label or a concrete null reason—so missing data never trains your model as “fine.”
@@ -796,7 +796,7 @@ export function GeneralLab({
               className="secondary-button"
               onClick={onOpenAmpCricketPreset}
             >
-              Open AMP Cricket Lab preset →
+              Open Cricket Lab preset →
             </button>
           </div>
         </div>
@@ -1600,25 +1600,26 @@ export function GeneralLab({
         <button
           type="button"
           className="brand"
+          aria-label="Labelling Lab home"
           onClick={() => {
             if (dirty && !window.confirm("Discard unsaved changes?")) return;
             setProject(null);
             setDirty(false);
           }}
         >
-          <span>label</span>
+          <span>labelling</span>
           <i>lab</i>
         </button>
 
         <div className="topbar-context">
-          <span>General Studio · Image, Video, Text, Audio &amp; Tabular</span>
+          <span>Labelling Lab · Image, Video, Text, Audio &amp; Tabular</span>
           <button
             type="button"
             className="topbar-mode-pill"
             onClick={onOpenAmpCricketPreset}
-            title="Open legacy/specialized AMP Cricket Biomechanics & Auto-Clipping workspace"
+            title="Open specialized Cricket Biomechanics & Auto-Clipping workspace"
           >
-            Switch to AMP Cricket preset
+            Switch to Cricket preset
           </button>
         </div>
 
@@ -1627,7 +1628,7 @@ export function GeneralLab({
             type="button"
             className="storage-mode-pill"
             onClick={onSwitchToRemote}
-            title="Connect optional Supabase + Remote AMP API sync"
+            title="Connect optional Supabase + Remote API sync"
           >
             {storageMode === "local" ? "◉ Local-first" : "☁ Remote sync"}
           </button>

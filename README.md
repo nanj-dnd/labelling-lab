@@ -1,6 +1,6 @@
-# Label Lab
+# Labelling Lab
 
-A local-first, multi-modal browser data labelling studio for turning **images, video, text, audio, and tabular/JSONL datasets** into expert-reviewed, training-ready labels—while preserving the full **AMP Cricket** biomechanics and auto-clipping preset.
+A local-first, multi-modal browser data labelling studio for turning **images, video, text, audio, and tabular/JSONL datasets** into expert-reviewed, training-ready labels—while preserving the specialized **Cricket** biomechanics and auto-clipping preset.
 
 The lab is opinionated about one thing above all: **an empty label never means
 "fine"**. Every required item or field is either annotated with evidence, or explicitly

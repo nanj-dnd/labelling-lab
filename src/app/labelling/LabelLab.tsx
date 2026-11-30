@@ -2458,7 +2458,7 @@ export function LabelLab({ onExit }: { onExit?: () => void | Promise<void> }) {
   return (
     <div className="lab-shell">
       <header className="topbar">
-        <button type="button" className="brand" onClick={resetWorkspace} aria-label="AMP Label Lab home"><span>amp</span><i>label lab</i></button>
+        <button type="button" className="brand" onClick={resetWorkspace} aria-label="Labelling Lab home"><span>labelling</span><i>lab</i></button>
         <div className="topbar-context">Human ground truth · Accuracy-first rubric</div>
         <div className="topbar-actions">
           {project && <span className={`save-state ${dirty ? "save-state--dirty" : ""}`}>{isSaving ? "Saving…" : dirty ? "Unsaved changes" : "All changes saved"}</span>}

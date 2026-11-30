@@ -1,8 +1,8 @@
 {
-    "name": "amp-label-lab",
+    "name": "labelling-lab",
     "version": "0.1.0",
     "private": true,
-    "description": "AMP Label Lab — expert cricket video labelling and training-ready CSV export.",
+    "description": "Labelling Lab — multi-modal data labelling software with training-ready exports.",
     "license": "AGPL-3.0-only",
     "scripts": {
         "dev": "next dev",

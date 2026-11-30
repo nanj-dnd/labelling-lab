@@ -3,9 +3,9 @@ import "./globals.css";
 import { AuthProvider } from "@/app/contexts/AuthContext";
 
 export const metadata: Metadata = {
-    title: "Label Lab — General Data Labelling Workspace",
+    title: "Labelling Lab",
     description:
-        "Accuracy-first data labelling software for video, images, text, audio, and tabular datasets with explicit null states and training-ready exports.",
+        "Accuracy-first data labelling software for images, video, text, audio, and tabular datasets with explicit null states and training-ready exports.",
     robots: {
         index: false,
         follow: false,
